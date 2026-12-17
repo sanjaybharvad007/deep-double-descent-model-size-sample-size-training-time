@@ -54,3 +54,29 @@ def ridge_curves(trials, rng):
     best = [min(table[lam][i] for lam in lams) for i in range(len(grid))]
     best_lam = [min(lams, key=lambda lam: table[lam][i]) for i in range(len(grid))]
     return {"p": grid, "no penalty": plain, "by_penalty": {f"{lam:g}": v for lam, v in table.items()}, "best penalty at each size": best, "best_penalty": best_lam}
+
+
+def sample_wise(trials, rng):
+    p = 40
+    ns = [5, 10, 20, 30, 36, 38, 42, 44, 50, 60, 80, 120, 160, 240]
+    return {"p": p, "n": ns, "theory": [theory.subset_risk(n, p, TOTAL, SIGNAL, 0.1) for n in ns],
+            "simulated": [linear.subset_risk(n, p, TOTAL, SIGNAL, 0.1, trials, rng) for n in ns],
+            "ridge": [linear.subset_risk(n, p, TOTAL, SIGNAL, 0.1, trials, rng, lam=10.0) for n in ns]}
+
+
+def random_features(seeds, quick):
+    sizes = [20, 100, 300, 1000] if quick else sorted(set(nets.log_spaced(10, 6000, 22) + [200, 240, 270, 285, 300, 315, 330, 360, 420]))
+    out = {"n_train": N_TRAIN, "p": sizes, "by_noise": [], "by_n": [], "fixes": {}}
+    for noise in (0.0, 0.1, 0.2):
+        rows = {k: [] for k in ("train_error", "test_error", "test_mse", "weight_norm")}
+        for p in sizes:
+            runs = [features.fit_classifier(*data.digits(N_TRAIN, noise, s)[:4], p, 10, s) for s in range(seeds)]
+            for k in rows:
+                rows[k].append(float(np.mean([r[k] for r in runs])))
+        out["by_noise"].append(dict(noise=noise, **rows))
+    for n in ((150, 300) if quick else (150, 300, 600)):
+        out["by_n"].append({"n_train": n, "test_error": [float(np.mean([features.fit_classifier(*data.digits(n, 0.1, s)[:4], p, 10, s)["test_error"] for s in range(seeds)])) for p in sizes]})
+    for label, kw in (("no penalty", {}), ("ridge penalty 0.001", {"lam": 1e-3}), ("ridge penalty 0.1", {"lam": 0.1})):
+        out["fixes"][label] = [float(np.mean([features.fit_classifier(*data.digits(N_TRAIN, 0.1, s)[:4], p, 10, s, **kw)["test_error"] for s in range(seeds)])) for p in sizes]
+    out["fixes"]["average of 10 models"] = [float(np.mean([features.ensemble_error(*data.digits(N_TRAIN, 0.1, s)[:4], p, 10, 3 if quick else 10, s) for s in range(max(1, seeds // 2))])) for p in sizes]
+    return out
