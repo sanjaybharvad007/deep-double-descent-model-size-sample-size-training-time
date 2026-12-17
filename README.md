@@ -78,3 +78,15 @@ For Gaussian features the expected test error is known exactly (Belkin, Hsu, Xu,
 Both branches have a pole at `p = n`. Derivation sketch and the bias-variance reading: [`docs/THEORY.md`](docs/THEORY.md).
 
 ---
+
+## 3. Setup
+
+- **Linear problem.** 40 training samples; inputs are 200 independent standard normal features; the truth weights all 200 equally (total squared norm 1); label noise variance 0, 0.1 or 0.5. The model uses the first `p` features. Predicting zero scores 1 + noise. 2,000 random trials per point.
+- **Random features on digits.** scikit-learn digits; 500 fixed test images; 150, 300 or 600 training images. Features are `ReLU(Wx + b)` with random `W` and `b`; the model is least squares onto one-hot labels, classifying by the largest output. 0%, 10% or 20% of training labels are replaced by a wrong digit. 5 seeds.
+- **Neural networks.** One hidden ReLU layer of 1 to 1,024 units, cross-entropy, full-batch Adam, 4,000 steps (20,000 for the training-time study), 300 training images, 3 seeds.
+
+---
+
+## 4. Results
+
+Full tables: [`results/tables.md`](results/tables.md).
