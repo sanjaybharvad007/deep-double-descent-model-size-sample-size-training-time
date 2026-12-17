@@ -78,3 +78,41 @@ def fig_ridge_samples():
     axes[1].set_title("More data can make a model worse")
     axes[1].legend(loc="upper right", fontsize=8.5)
     save(fig, "fig2_ridge_and_samples.png")
+
+
+def fig_random_features():
+    d = R["random_features"]
+    fig, axes = plt.subplots(1, 3, figsize=(16, 4.3))
+    for row, color in zip(d["by_noise"], (AQUA, BLUE, ORANGE)):
+        axes[0].plot(d["p"], [100 * v for v in row["test_error"]], color=color, lw=2, marker="o", ms=3.5, mec="white", label=f"{100 * row['noise']:.0f}% of training labels wrong")
+    threshold(axes[0], d["n_train"], "features = images")
+    axes[0].set_title("Random features on digits")
+    axes[0].set_ylabel("test error, percent")
+    for row, color in zip(d["by_n"], (YELLOW, BLUE, INK)):
+        axes[1].plot(d["p"], [100 * v for v in row["test_error"]], color=color, lw=2, marker="o", ms=3.5, mec="white", label=f"{row['n_train']} training images")
+    axes[1].set_title("The peak follows the number of images")
+    for label, color in (("no penalty", ORANGE), ("average of 10 models", YELLOW), ("ridge penalty 0.001", AQUA), ("ridge penalty 0.1", BLUE)):
+        axes[2].plot(d["p"], [100 * v for v in d["fixes"][label]], color=color, lw=2, marker="o", ms=3.5, mec="white", label=label)
+    axes[2].set_title("Two ways to flatten it")
+    for ax in axes:
+        ax.set_xscale("log")
+        ax.set_xlabel("random features")
+        ax.set_ylim(0, 100)
+        ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.16), fontsize=8.5, ncol=2)
+    save(fig, "fig3_random_features.png")
+
+
+def fig_decomposition():
+    rows = R["decomposition"]
+    p = [r["p"] for r in rows]
+    fig, ax = plt.subplots(figsize=(7.6, 4.2))
+    ax.plot(p, [r["bias2"] for r in rows], color=BLUE, lw=2, marker="o", ms=5, mec="white", label="bias squared: the average model is wrong")
+    ax.plot(p, [r["variance"] for r in rows], color=ORANGE, lw=2, marker="o", ms=5, mec="white", label="variance: models disagree with each other")
+    ax.plot(p, [r["mse"] for r in rows], color=INK, lw=1.5, ls=":", label="total squared error")
+    threshold(ax, R["random_features"]["n_train"], "features = images")
+    ax.set_xscale("log"); ax.set_yscale("log")
+    ax.set_xlabel("random features")
+    ax.set_ylabel("squared error per output")
+    ax.set_title("The peak is all variance")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.16), fontsize=8.5)
+    save(fig, "fig5_bias_variance.png")
