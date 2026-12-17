@@ -41,3 +41,15 @@ def test_ridge_forms_agree_and_tend_to_the_min_norm_solution(shape):
 def test_simulation_matches_the_formula(p, noise):
     sim = linear.subset_risk(40, p, 150, 1.0, noise, 1500, np.random.default_rng(p))
     assert sim == pytest.approx(theory.subset_risk(40, p, 150, 1.0, noise), rel=0.08)
+
+
+def test_the_formula_has_a_pole_at_the_threshold_and_sane_limits():
+    assert all(math.isinf(theory.subset_risk(40, p, 150, 1.0, 0.1)) for p in (39, 40, 41))
+    assert theory.subset_risk(40, 38, 150, 1.0, 0.1) > 10 * theory.subset_risk(40, 20, 150, 1.0, 0.1)
+    assert theory.subset_risk(40, 42, 150, 1.0, 0.1) > 10 * theory.subset_risk(40, 150, 150, 1.0, 0.1)
+    assert theory.subset_risk(10_000, 150, 150, 1.0, 0.1) == pytest.approx(0.1, rel=0.02)       # plenty of data: only the noise is left
+    assert theory.null_risk(1.0, 0.1) == 1.1
+
+
+def test_a_full_model_with_enough_clean_data_is_exact():
+    assert linear.subset_risk(60, 30, 30, 1.0, 0.0, 20, RNG) < 1e-18
