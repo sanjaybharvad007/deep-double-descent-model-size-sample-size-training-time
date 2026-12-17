@@ -123,3 +123,14 @@ At exactly 40 features (the threshold):
 | Test error | 245,000 | 32.5 | 9.3 | 3.3 | 1.48 | 1.08 |
 
 The peak is a property of *unregularised* fitting. With the penalty chosen best at each size the error is 1.10 at 5 features, 1.08 at 40 and 0.92 at 200: monotone. On this problem the best penalty is the largest tried at every size but one, because the signal is weak; that is specific to the setup.
+
+### 4.3 More data
+
+Right panel above. A model with 40 features:
+
+| Training samples | 5 | 10 | 20 | 30 | 38 | 42 | 50 | 60 | 80 | 160 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| No penalty | 1.21 | 1.36 | 1.95 | 3.99 | 32.1 | 32.9 | 4.93 | 2.78 | 1.81 | 1.20 |
+| Ridge penalty 10 | 1.15 | 1.21 | 1.33 | 1.42 | 1.47 | 1.49 | 1.49 | 1.45 | 1.37 | 1.15 |
+
+From 5 to 38 samples, every additional sample makes the unregularised model worse. It takes 160 samples to get back to where 5 were. With a penalty the bump is almost gone, though even then 5 samples match 160.
