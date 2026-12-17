@@ -34,3 +34,9 @@ def fit_classifier(X_train, y_train, X_test, y_test, p: int, classes: int, seed:
     W = min_norm_fit(A, T) if lam is None else ridge_fit(A, T, lam)
     return {"train_error": float(np.mean((A @ W).argmax(1) != y_train)), "test_error": float(np.mean((B @ W).argmax(1) != y_test)),
             "test_mse": float(np.mean((B @ W - one_hot(y_test, classes)) ** 2)), "weight_norm": float(np.linalg.norm(W)), "outputs": B @ W}
+
+
+def ensemble_error(X_train, y_train, X_test, y_test, p: int, classes: int, members: int, seed: int = 0) -> float:
+    """Average the outputs of several independent random-feature models of the same size."""
+    total = sum(fit_classifier(X_train, y_train, X_test, y_test, p, classes, seed * 1000 + m)["outputs"] for m in range(members))
+    return float(np.mean(total.argmax(1) != y_test))
