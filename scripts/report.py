@@ -54,3 +54,27 @@ def fig_linear():
     axes[1].set_title("More label noise, taller peak")
     axes[1].legend(loc="upper right")
     save(fig, "fig1_linear.png")
+
+
+def fig_ridge_samples():
+    fig, axes = plt.subplots(1, 2, figsize=(13, 4.3))
+    d = R["ridge"]
+    x = [str(p) for p in d["p"]]
+    axes[0].plot(x, d["no penalty"], color=ORANGE, lw=2, marker="o", ms=4, mec="white", label="no penalty")
+    for lam, color in (("0.1", YELLOW), ("10", AQUA)):
+        axes[0].plot(x, d["by_penalty"][lam], color=color, lw=2, marker="o", ms=4, mec="white", label=f"ridge penalty {lam}")
+    axes[0].plot(x, d["best penalty at each size"], color=BLUE, lw=2.6, marker="o", ms=4, mec="white", label="best penalty at each size")
+    axes[0].set_yscale("log"); axes[0].set_ylim(0.5, 300)
+    axes[0].set_xlabel("features used by the model (40 samples)")
+    axes[0].set_ylabel("test error")
+    axes[0].set_title("Regularisation removes the peak")
+    axes[0].legend(loc="upper right", fontsize=8.5)
+    s = R["sample_wise"]
+    x = [str(n) for n in s["n"]]
+    axes[1].plot(x, s["simulated"], color=ORANGE, lw=2, marker="o", ms=4, mec="white", label="no penalty")
+    axes[1].plot(x, s["ridge"], color=BLUE, lw=2, marker="o", ms=4, mec="white", label="ridge penalty 10")
+    axes[1].set_yscale("log"); axes[1].set_ylim(0.5, 300)
+    axes[1].set_xlabel(f"training samples (the model has {s['p']} features)")
+    axes[1].set_title("More data can make a model worse")
+    axes[1].legend(loc="upper right", fontsize=8.5)
+    save(fig, "fig2_ridge_and_samples.png")
