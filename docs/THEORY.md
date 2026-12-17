@@ -27,3 +27,13 @@ The minimum-norm interpolator is `w = X⁺ y = Π β_T + X⁺ η`, where `Π = X
 Together:
 
     risk = s (1 − n/p) + (u + σ²) (1 + n / (p − n − 1))
+
+## Reading it
+
+| Term | Below the threshold | Above the threshold |
+|---|---|---|
+| Bias | 0 (the visible signal is learned on average) | `s (1 − n/p)`: grows with `p`, but so does `s` |
+| Variance | `(u + σ²) p / (n − p − 1)`: grows to infinity | `(u + σ²) n / (p − n − 1)`: falls from infinity |
+| Unseen signal | `u`: shrinks as `p` grows | `u`: shrinks as `p` grows |
+
+The peak is the variance term on both sides. Past the threshold, adding features (i) spreads the fitted noise over more directions, shrinking the variance, and (ii) moves signal from "unseen" to "seen".
