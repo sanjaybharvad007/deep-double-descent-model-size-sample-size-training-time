@@ -19,3 +19,21 @@ def ridge_fit(X, y, lam: float):
     if p <= n:
         return np.linalg.solve(X.T @ X + lam * np.eye(p), X.T @ y)
     return X.T @ np.linalg.solve(X @ X.T + lam * np.eye(n), y)
+
+
+def subset_risk(n: int, p: int, total: int, signal: float, noise: float, trials: int, rng, lam=None) -> float:
+    """Simulated test risk of regression on the first p of `total` Gaussian features.
+
+    The truth uses all `total` features with equal weight (squared norm `signal`)
+    plus label noise of variance `noise`. A model that sees only p of them treats
+    the rest as extra noise. Returns the mean squared error on fresh points.
+    """
+    beta = np.full(total, np.sqrt(signal / total))
+    risks = []
+    for _ in range(trials):
+        X = rng.standard_normal((n, total))
+        y = X @ beta + np.sqrt(noise) * rng.standard_normal(n)
+        w = min_norm_fit(X[:, :p], y) if lam is None else ridge_fit(X[:, :p], y, lam)
+        err = np.concatenate([w - beta[:p], -beta[p:]])            # error in the weight vector, unseen features included
+        risks.append(err @ err + noise)                             # exact risk for standard normal inputs
+    return float(np.mean(risks))
