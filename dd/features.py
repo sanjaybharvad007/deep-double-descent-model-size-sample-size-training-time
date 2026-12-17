@@ -23,3 +23,14 @@ def one_hot(y, classes: int):
     out = np.zeros((len(y), classes))
     out[np.arange(len(y)), y] = 1.0
     return out
+
+
+def fit_classifier(X_train, y_train, X_test, y_test, p: int, classes: int, seed: int = 0, lam=None) -> dict:
+    """Regress one-hot labels on p random features; classify by the largest output.
+    Returns train and test error rates, test squared error, and the norm of the weights."""
+    phi = RandomFeatures(X_train.shape[1], p, seed)
+    A, B = phi(X_train), phi(X_test)
+    T = one_hot(y_train, classes)
+    W = min_norm_fit(A, T) if lam is None else ridge_fit(A, T, lam)
+    return {"train_error": float(np.mean((A @ W).argmax(1) != y_train)), "test_error": float(np.mean((B @ W).argmax(1) != y_test)),
+            "test_mse": float(np.mean((B @ W - one_hot(y_test, classes)) ** 2)), "weight_norm": float(np.linalg.norm(W)), "outputs": B @ W}
