@@ -23,3 +23,21 @@ def test_above_the_threshold_it_fits_exactly_with_the_smallest_norm():
         np.testing.assert_allclose(X @ other, y, atol=1e-8)
         assert np.linalg.norm(other) > np.linalg.norm(w)
     np.testing.assert_allclose(null @ w, 0, atol=1e-9)            # no component outside the span of the data
+
+
+@pytest.mark.parametrize("shape", [(30, 8), (8, 30)])
+def test_ridge_forms_agree_and_tend_to_the_min_norm_solution(shape):
+    X, y = RNG.standard_normal(shape), RNG.standard_normal(shape[0])
+    n, p = shape
+    direct = np.linalg.solve(X.T @ X + 0.3 * np.eye(p), X.T @ y)
+    np.testing.assert_allclose(linear.ridge_fit(X, y, 0.3), direct, atol=1e-9)
+    np.testing.assert_allclose(linear.ridge_fit(X, y, 1e-9), linear.min_norm_fit(X, y), atol=1e-5)
+    norms = [np.linalg.norm(linear.ridge_fit(X, y, lam)) for lam in (0.01, 1.0, 100.0)]
+    assert norms[0] > norms[1] > norms[2]
+
+
+@pytest.mark.parametrize("p", [5, 20, 30, 50, 80, 150])
+@pytest.mark.parametrize("noise", [0.0, 0.5])
+def test_simulation_matches_the_formula(p, noise):
+    sim = linear.subset_risk(40, p, 150, 1.0, noise, 1500, np.random.default_rng(p))
+    assert sim == pytest.approx(theory.subset_risk(40, p, 150, 1.0, noise), rel=0.08)
