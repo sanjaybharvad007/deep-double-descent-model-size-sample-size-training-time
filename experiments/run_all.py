@@ -105,3 +105,19 @@ def networks(pool, seeds, quick):
     runs = pool.map(_mlp, jobs, chunksize=1)
     out["stopped_early"] = [float(np.mean([r["test_error"] for r in runs[i * seeds:(i + 1) * seeds]])) for i in range(len(widths))]
     return out
+
+
+def epochs(pool, seeds, quick):
+    steps = 400 if quick else 20000
+    widths = [8, 64] if quick else [8, 32, 128, 512]
+    out = []
+    for noise in (0.0, 0.2):
+        jobs = [dict(noise=noise, width=w, steps=steps, seed=s, record_every=max(100, steps // 80), lr=3e-3) for w in widths for s in range(seeds)]
+        runs = pool.map(_mlp, jobs, chunksize=1)
+        for i, w in enumerate(widths):
+            group = runs[i * seeds:(i + 1) * seeds]
+            test = np.mean([[c["test_error"] for c in r["curve"]] for r in group], axis=0)
+            train = np.mean([[c["train_error"] for c in r["curve"]] for r in group], axis=0)
+            out.append({"noise": noise, "width": w, "step": [c["step"] for c in group[0]["curve"]], "test_error": test.tolist(), "train_error": train.tolist(),
+                        "best": float(test.min()), "best_step": int(group[0]["curve"][int(test.argmin())]["step"]), "final": float(test[-1])})
+    return out
