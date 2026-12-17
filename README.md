@@ -202,3 +202,25 @@ The networks learn the true pattern in the first tens of steps, then spend the r
 What the networks do share with the other two models: beyond the threshold, larger is better, and early stopping or regularisation beats fitting to the end.
 
 ---
+
+## 5. What did not work
+
+- **Neural-network double descent did not appear**, model-wise or epoch-wise. The published results (Nakkiran et al.) use ResNets and transformers on tens of thousands of images, over thousands of epochs, and note that the effect is weak or absent without label noise. One hidden layer on 300 images is evidently not enough. I report the absence instead of tuning until something peak-shaped appeared.
+- **The bias-variance experiment was wrong the first time.** Bias came out flat at 0.09, the variance of a one-hot label, at every size. The "same test set" was not the same: the data loader chose test images from a seeded shuffle, so each of the 20 runs predicted different images and their average was noise. The loader now holds out the same 500 images whatever the seed, and a test checks it.
+- **A bias of 6 × 10¹⁷ at 30 features** in the next attempt: one draw had a feature that was almost, but not exactly, constant across the training set, and the pseudo-inverse divided by its tiny singular value. Singular values below 10⁻⁸ of the largest are now dropped.
+- **The first random features were nearly linear.** With inputs scaled to [−0.3, 0.7] the pre-activations were dominated by the bias term, so half the features were always off and the rest always on. The feature matrix had rank far below its width and the peak appeared at 400 features instead of 300. Standardising the inputs fixed the rank and moved the peak to the threshold.
+- **I ran the tests of the next project while this one was computing**, on a two-core machine. Its test suite took ten minutes instead of eight seconds.
+
+---
+
+## 6. Limitations
+
+- **The linear theory is for Gaussian features and a particular kind of misspecification.** Other feature distributions change the constants, not the pole.
+- **One small dataset** (digits, 8×8) for the real-data parts.
+- **The neural networks are tiny**, with one architecture, one optimiser and at most 20,000 full-batch steps. The negative result is about this regime only.
+- **No convolutional or transformer models**, which are where deep double descent was demonstrated.
+- **Random-feature results average 5 seeds**; near the peak the error varies a great deal between seeds.
+- **The ridge penalty is chosen from a short grid**, with knowledge of the test error ("best at each size" is an oracle).
+- **Only squared loss for the linear and random-feature models.**
+
+---
