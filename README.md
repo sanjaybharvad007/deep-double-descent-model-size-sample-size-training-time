@@ -224,3 +224,19 @@ What the networks do share with the other two models: beyond the threshold, larg
 - **Only squared loss for the linear and random-feature models.**
 
 ---
+
+## 7. Reproducing
+
+Requirements: Python 3.10 or later, NumPy, PyTorch (CPU), scikit-learn (for the digits), Matplotlib, pytest.
+
+```bash
+pip install -r requirements.txt
+python3 -m pytest -q               # 32 tests, about 10 seconds
+python3 experiments/run_all.py     # about 9 minutes on two cores (13 if anything else is running)
+python3 scripts/report.py
+python3 examples/peak.py
+```
+
+`--quick` runs a reduced version in a few seconds. Everything is seeded.
+
+---
