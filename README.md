@@ -90,3 +90,36 @@ Both branches have a pole at `p = n`. Derivation sketch and the bias-variance re
 ## 4. Results
 
 Full tables: [`results/tables.md`](results/tables.md).
+
+### 4.1 Linear regression: model size
+
+The figure at the top. Noise variance 0.1:
+
+| Features used | 2 | 20 | 35 | 38 | 42 | 50 | 100 | 200 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Simulated | 1.15 | 2.08 | 9.10 | 32.5 | 35.5 | 4.60 | 1.31 | 0.93 |
+| Formula | 1.15 | 2.05 | 9.02 | 35.5 | 36.5 | 4.68 | 1.31 | 0.93 |
+
+- **Below the threshold every added feature makes things worse** here, because the signal per feature is weak (1/200 of the total) and each one costs a degree of freedom. The best "classical" model is the smallest.
+- **Above the threshold every added feature makes things better**, and from about 150 features on the model beats predicting zero (1.10), which no model below the threshold does.
+- **Agreement is weakest right beside the pole** (32.5 against 35.5), where the distribution of the error has such a heavy tail that 2,000 trials do not pin down its mean.
+
+Effect of label noise at four sizes:
+
+| Noise variance | 2 features | 38 | 100 | 200 |
+|---:|---:|---:|---:|---:|
+| 0 | 1.04 | 32.0 | 1.14 | 0.80 |
+| 0.1 | 1.15 | 32.5 | 1.31 | 0.93 |
+| 0.5 | 1.57 | 49.7 | 1.98 | 1.43 |
+
+### 4.2 Ridge regression
+
+![Ridge and sample-wise](results/figures/fig2_ridge_and_samples.png)
+
+At exactly 40 features (the threshold):
+
+| Penalty | none | 0.01 | 0.1 | 1 | 10 | 100 |
+|---|---:|---:|---:|---:|---:|---:|
+| Test error | 245,000 | 32.5 | 9.3 | 3.3 | 1.48 | 1.08 |
+
+The peak is a property of *unregularised* fitting. With the penalty chosen best at each size the error is 1.10 at 5 features, 1.08 at 40 and 0.92 at 200: monotone. On this problem the best penalty is the largest tried at every size but one, because the signal is weak; that is specific to the setup.
