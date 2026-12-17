@@ -240,3 +240,26 @@ python3 examples/peak.py
 `--quick` runs a reduced version in a few seconds. Everything is seeded.
 
 ---
+
+## 8. Repository layout
+
+```
+dd/
+  linear.py     minimum-norm and ridge least squares; the simulated risk
+  theory.py     the exact risk formula
+  features.py   random-feature classifiers, ensembles, bias-variance decomposition
+  data.py       digits with a fixed test set and optional wrong labels
+  nets.py       one-hidden-layer networks and their training curves
+experiments/
+  run_all.py    seven experiments
+scripts/
+  report.py     figures and tables
+examples/       the peak in ten lines
+tests/          32 tests
+results/        measurements, tables, figures
+docs/
+  THEORY.md          where the formula comes from
+  EXPERIMENT_LOG.md  what was tried, in order
+```
+
+---
