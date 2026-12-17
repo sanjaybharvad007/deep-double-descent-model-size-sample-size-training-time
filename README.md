@@ -40,3 +40,41 @@ NumPy for parts 1 and 2; PyTorch for part 3. About 700 lines including 32 tests.
 10. [References](#10-references)
 
 ---
+
+## 1. Summary of findings
+
+| # | Finding | Section |
+|---|---|---|
+| 1 | **The exact formula and 2,000 simulated trials agree** at every model size outside the three sizes where the formula is infinite: 2.08 against 2.05, 9.10 against 9.02, 4.60 against 4.68, 0.93 against 0.93. | §4.1 |
+| 2 | **The largest model is the best one.** With the signal spread over 200 features, using all 200 (five times more than there are samples) gives 0.93; the best model below the threshold gives 1.15. | §4.1 |
+| 3 | **Label noise raises the peak and everything after it**, but the peak exists with no noise at all (32 at 38 features): the features the model cannot see act as noise. | §4.1 |
+| 4 | **Sample-wise double descent is the same peak seen from the other axis.** For a 40-feature model, 5 samples (1.21) beat 60 samples (2.78). | §4.3 |
+| 5 | **A ridge penalty removes the peak entirely**; with the best penalty at each size, the curve falls monotonically from 1.10 to 0.92. | §4.2 |
+| 6 | **On digits the peak sits exactly at "features = training images"** and moves with it: at 155 features for 150 images, 300 for 300, and between 525 and 711 for 600. | §4.4 |
+| 7 | **The weights blow up at the peak**: norm 22,000 at 300 features against 330 at 114 and 60 at 6,000. | §4.4 |
+| 8 | **The peak is variance.** Bias squared goes 0.024 → 5.4 → 0.012 through the threshold; variance goes 0.088 → 100 → 0.020. | §4.5 |
+| 9 | **Averaging ten models helps away from the peak and not at it** (48% against 79% at the peak; 7% against 13% before it). A small ridge penalty does far more. | §4.4 |
+| 10 | **In one-hidden-layer networks there is no peak.** With 20% wrong labels test error falls from 78% at 1 unit to 20% at 1,024, passing the point where training error reaches zero (5 units) without rising. | §4.6 |
+| 11 | **Over training time those networks show ordinary overfitting**: with 32 units or more the best test error (11% to 12%) comes within 10 to 50 steps, and by 20,000 steps it is 24% to 30%. No second descent. | §4.6 |
+
+---
+
+## 2. Why there is a peak
+
+Take `n` training points and a linear model with `p` features, fitted by least squares.
+
+- **`p < n`**: more equations than unknowns. The fit averages over noise; as `p` approaches `n` there is less and less averaging.
+- **`p = n`**: exactly as many unknowns as equations. There is one solution and it passes through every training point, noise included. If the feature matrix is nearly singular, as random square matrices often are, that solution has enormous weights.
+- **`p > n`**: infinitely many solutions fit exactly. Least squares by pseudo-inverse (and gradient descent from zero) picks the one with the *smallest weights*. Each extra feature gives more ways to fit the data with small weights, so the chosen solution gets smoother.
+
+So the danger is not "too many parameters". It is "just barely enough parameters". Past that point, the preference for small weights is a regulariser that gets stronger with size.
+
+For Gaussian features the expected test error is known exactly (Belkin, Hsu, Xu, 2020). With the truth spread over `D` features, the model seeing `p` of them, `s` the squared norm of the part it sees, `u` of the part it does not, and noise variance `σ²`:
+
+    p ≤ n − 2:   (u + σ²) · (1 + p / (n − p − 1))
+    p ≥ n + 2:   s · (1 − n/p) + (u + σ²) · (1 + n / (p − n − 1))
+    otherwise:   infinite
+
+Both branches have a pole at `p = n`. Derivation sketch and the bias-variance reading: [`docs/THEORY.md`](docs/THEORY.md).
+
+---
