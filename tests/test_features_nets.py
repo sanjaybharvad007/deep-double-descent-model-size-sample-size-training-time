@@ -69,3 +69,17 @@ def test_training_curve_is_recorded_and_runs_are_reproducible():
     assert [c["step"] for c in a["curve"]] == [1, 2, 5, 10, 20, 50, 100, 200]
     assert a["test_error"] == b["test_error"] and a["curve"][-1]["train_error"] == a["train_error"]
     assert nets.train(XA, YA, XB, YB, 16, steps=200, seed=1)["train_loss"] != a["train_loss"]
+
+
+def test_log_spaced_sizes():
+    sizes = nets.log_spaced(1, 1000, 10)
+    assert sizes[0] == 1 and sizes[-1] == 1000 and sizes == sorted(set(sizes))
+
+
+def test_bias_and_variance_add_up_and_variance_peaks_at_the_threshold():
+    make = lambda i: data.digits(200, 0.1, seed=50 + i)[:4]
+    at = {p: features.bias_variance(make, p, 10, draws=8) for p in (40, 200, 2000)}
+    for r in at.values():
+        assert r["mse"] == pytest.approx(r["bias2"] + r["variance"], rel=1e-9)
+    assert at[200]["variance"] > 10 * at[40]["variance"] and at[200]["variance"] > 10 * at[2000]["variance"]
+    assert at[2000]["bias2"] < at[40]["bias2"]                        # bias only ever goes down with size
