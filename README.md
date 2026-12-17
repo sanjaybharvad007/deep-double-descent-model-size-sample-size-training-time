@@ -263,3 +263,32 @@ docs/
 ```
 
 ---
+
+## 9. Testing
+
+- **Simulation equals the formula** within 8% at six model sizes and two noise levels; the formula is infinite at the threshold and reduces to the noise level with unlimited data.
+- **Minimum-norm fit**: equals ordinary least squares below the threshold; above it, fits exactly, has smaller norm than other exact fits, and has no component outside the span of the data.
+- **Ridge**: both computational forms agree, it tends to the minimum-norm fit as the penalty vanishes, and it removes the peak.
+- **"More data hurts" and "the largest model wins"** are asserted from the formula.
+- **Data**: the requested share of training labels is wrong; test labels never are; the test set is identical across seeds; training and test images do not overlap.
+- **Random features**: fixed by their seed, non-negative, neither dead nor always on, full rank at the threshold; enough of them fit wrong labels exactly; test error and weight norm both peak at the threshold; ridge and ensembling lower the peak.
+- **Bias-variance**: the two parts sum to the total; variance at the threshold is over ten times larger than on either side.
+- **Networks**: a wide one fits noisy labels exactly and a one-unit one cannot; curves are recorded; runs are reproducible.
+
+---
+
+## 10. References
+
+- Belkin, Hsu, Ma, Mandal. *Reconciling Modern Machine-Learning Practice and the Classical Bias-Variance Trade-off.* PNAS, 2019.
+- Nakkiran, Kaplun, Bansal, Yang, Barak, Sutskever. *Deep Double Descent: Where Bigger Models and More Data Hurt.* ICLR 2020.
+- Belkin, Hsu, Xu. *Two Models of Double Descent for Weak Features.* SIAM Journal on Mathematics of Data Science, 2020. (The formula used here.)
+- Hastie, Montanari, Rosset, Tibshirani. *Surprises in High-Dimensional Ridgeless Least Squares Interpolation.* Annals of Statistics, 2022.
+- Advani, Saxe, Sompolinsky. *High-Dimensional Dynamics of Generalization Error in Neural Networks.* Neural Networks, 2020.
+- Nakkiran, Venkat, Kakade, Ma. *Optimal Regularization Can Mitigate Double Descent.* ICLR 2021.
+- Rahimi, Recht. *Random Features for Large-Scale Kernel Machines.* NeurIPS 2007.
+- Zhang, Bengio, Hardt, Recht, Vinyals. *Understanding Deep Learning Requires Rethinking Generalization.* ICLR 2017.
+- Bartlett, Long, Lugosi, Tsigler. *Benign Overfitting in Linear Regression.* PNAS, 2020.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
