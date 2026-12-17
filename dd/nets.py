@@ -24,3 +24,22 @@ def train(X_train, y_train, X_test, y_test, width: int, steps: int = 4000, lr: f
     model = MLP(xa.shape[1], width, int(max(ya.max(), yb.max())) + 1, seed)
     opt = torch.optim.Adam(model.parameters(), lr=lr, weight_decay=weight_decay)
     curve = []
+
+    def errors():
+        with torch.no_grad():
+            return float((model(xa).argmax(1) != ya).float().mean()), float((model(xb).argmax(1) != yb).float().mean())
+
+    for step in range(1, steps + 1):
+        loss = torch.nn.functional.cross_entropy(model(xa), ya)
+        opt.zero_grad()
+        loss.backward()
+        opt.step()
+        if record_every and (step % record_every == 0 or step in (1, 2, 5, 10, 20, 50)):
+            tr, te = errors()
+            curve.append({"step": step, "train_error": tr, "test_error": te, "loss": loss.item()})
+    tr, te = errors()
+    return {"width": width, "parameters": model.n_parameters(), "train_error": tr, "test_error": te, "train_loss": loss.item(), "curve": curve}
+
+
+def log_spaced(lo: int, hi: int, n: int):
+    return sorted({int(round(v)) for v in np.geomspace(lo, hi, n)})
