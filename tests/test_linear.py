@@ -53,3 +53,21 @@ def test_the_formula_has_a_pole_at_the_threshold_and_sane_limits():
 
 def test_a_full_model_with_enough_clean_data_is_exact():
     assert linear.subset_risk(60, 30, 30, 1.0, 0.0, 20, RNG) < 1e-18
+
+
+def test_the_largest_model_beats_the_best_small_one_when_the_signal_is_spread_out():
+    risks = [theory.subset_risk(40, p, 400, 1.0, 0.05) for p in range(1, 401)]
+    best_small = min(risks[:38])
+    assert risks[-1] < best_small                                 # the second descent goes lower than the first
+
+
+def test_ridge_removes_the_peak():
+    rng = np.random.default_rng(1)
+    peak = linear.subset_risk(40, 40, 150, 1.0, 0.1, 300, rng)
+    tamed = linear.subset_risk(40, 40, 150, 1.0, 0.1, 300, rng, lam=5.0)
+    assert peak > 10 * tamed and tamed < 2.0
+
+
+def test_more_data_can_hurt():
+    by_n = {n: theory.subset_risk(n, 40, 150, 1.0, 0.1) for n in (20, 38, 80)}
+    assert by_n[38] > 5 * by_n[20] and by_n[80] < by_n[20]
