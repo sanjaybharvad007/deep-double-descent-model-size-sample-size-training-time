@@ -80,3 +80,10 @@ def random_features(seeds, quick):
         out["fixes"][label] = [float(np.mean([features.fit_classifier(*data.digits(N_TRAIN, 0.1, s)[:4], p, 10, s, **kw)["test_error"] for s in range(seeds)])) for p in sizes]
     out["fixes"]["average of 10 models"] = [float(np.mean([features.ensemble_error(*data.digits(N_TRAIN, 0.1, s)[:4], p, 10, 3 if quick else 10, s) for s in range(max(1, seeds // 2))])) for p in sizes]
     return out
+
+
+def decomposition(quick):
+    """Why the peak: bias and variance of random-feature models as they grow."""
+    sizes = [20, 300, 1000] if quick else [10, 30, 100, 200, 270, 300, 330, 400, 600, 1000, 3000, 6000]
+    make = lambda i: data.digits(N_TRAIN, 0.1, seed=1000 + i)[:4]
+    return [dict(p=p, **features.bias_variance(make, p, 10, 5 if quick else 20)) for p in sizes]
