@@ -19,3 +19,17 @@ from dd import data, features, linear, nets, theory  # noqa: E402
 
 N, TOTAL, SIGNAL = 40, 200, 1.0            # the linear problem: 40 samples, truth spread over 200 features
 N_TRAIN = 300                              # the digits problems
+
+
+def _init():
+    import torch
+    torch.set_num_threads(1)
+
+
+def _mlp(job):
+    job = dict(job)
+    noise, seed = job.pop("noise"), job["seed"]
+    xa, ya, xb, yb, _ = data.digits(N_TRAIN, noise, seed)
+    out = nets.train(xa, ya, xb, yb, **job)
+    out["noise"] = noise
+    return out
