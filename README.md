@@ -134,3 +134,42 @@ Right panel above. A model with 40 features:
 | Ridge penalty 10 | 1.15 | 1.21 | 1.33 | 1.42 | 1.47 | 1.49 | 1.49 | 1.45 | 1.37 | 1.15 |
 
 From 5 to 38 samples, every additional sample makes the unregularised model worse. It takes 160 samples to get back to where 5 were. With a penalty the bump is almost gone, though even then 5 samples match 160.
+
+### 4.4 Random features on real images
+
+![Random features on digits](results/figures/fig3_random_features.png)
+
+300 training images. Test error:
+
+| Random features | 10 | 62 | 114 | 200 | 270 | 300 | 330 | 420 | 965 | 6,000 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Clean labels | 52.7% | 12.7% | 9.0% | 11.2% | 24.0% | 65.3% | 36.8% | 12.2% | 3.9% | 2.8% |
+| 10% wrong | 53.8% | 16.2% | 12.9% | 21.9% | 44.1% | 78.8% | 64.8% | 31.7% | 12.8% | 10.0% |
+| 20% wrong | 56.1% | 19.6% | 21.9% | 33.1% | 57.2% | 81.8% | 70.8% | 47.1% | 26.0% | 19.8% |
+
+- **Same shape as the theory**, on real data with a non-linear model and a classification loss.
+- **With clean labels the second descent goes much lower than the first** (2.8% against 9.0%). With 20% wrong labels it only gets back to where it was (19.8% against 16.8% at the best small size): a model that fits every wrong label pays for it.
+- **Training error reaches zero at 270 features**, slightly before the peak, and stays there. Everything to the right of the peak fits the training data, wrong labels included, perfectly.
+
+Flattening it (10% wrong labels):
+
+| Random features | 114 | 300 | 965 | 6,000 |
+|---|---:|---:|---:|---:|
+| No penalty | 12.9% | 78.8% | 12.8% | 10.0% |
+| Average of 10 models | 7.4% | 47.6% | 8.6% | 8.4% |
+| Ridge penalty 0.001 | 12.0% | 15.4% | 9.5% | 8.4% |
+| Ridge penalty 0.1 | 9.0% | 6.5% | 6.0% | 5.5% |
+
+### 4.5 Bias and variance
+
+![Bias and variance](results/figures/fig5_bias_variance.png)
+
+Twenty independent training sets and feature draws per size, same test images:
+
+| Random features | 30 | 100 | 200 | 270 | 300 | 330 | 600 | 6,000 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Bias squared | 0.037 | 0.024 | 0.024 | 0.32 | 5.4 | 0.053 | 0.015 | 0.012 |
+| Variance | 0.021 | 0.088 | 0.18 | 5.7 | 100 | 0.78 | 0.063 | 0.020 |
+
+- **Bias falls from left to right** (0.037 to 0.012) apart from a spike at the threshold: the average model keeps improving with size, as the classical picture says.
+- **Variance is the whole story of the peak**, and after it variance *falls* with size, which the classical picture does not say.
