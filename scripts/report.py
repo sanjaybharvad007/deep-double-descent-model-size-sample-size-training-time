@@ -24,3 +24,33 @@ plt.rcParams.update({
 def save(fig, name):
     fig.savefig(FIG / name, bbox_inches="tight", facecolor="white")
     plt.close(fig)
+
+
+def threshold(ax, x, label, y=0.93):
+    ax.axvline(x, color=INK, lw=1, ls=":")
+    ax.text(x, y, f" {label}", fontsize=8.5, transform=ax.get_xaxis_transform())
+
+
+def fig_linear():
+    d = R["linear"]
+    fig, axes = plt.subplots(1, 2, figsize=(13, 4.3))
+    dense = d["theory_dense"]
+    axes[0].plot(dense["p"], [v if v is not None else np.nan for v in dense["risk"]], color=BLUE, lw=2, label="exact formula")
+    c = next(c for c in d["curves"] if c["noise"] == 0.1)
+    axes[0].scatter(c["p"], c["simulated"], s=28, color=ORANGE, edgecolor="white", linewidth=0.8, zorder=3, label="simulation")
+    axes[0].axhline(d["null_risk"], color=MUTED, lw=1)
+    axes[0].text(0.99, d["null_risk"] * 1.08, "predicting zero", fontsize=8.5, color=MUTED, ha="right", transform=axes[0].get_yaxis_transform())
+    threshold(axes[0], d["n"], "features = samples")
+    axes[0].set_yscale("log"); axes[0].set_ylim(0.5, 300)
+    axes[0].set_xlabel(f"features used by the model (of {d['total']}; {d['n']} training samples)")
+    axes[0].set_ylabel("test error")
+    axes[0].set_title("Linear regression: two descents")
+    axes[0].legend(loc="upper right")
+    for c, color in zip(d["curves"], (AQUA, BLUE, ORANGE)):
+        axes[1].plot(c["p"], c["simulated"], color=color, lw=2, marker="o", ms=4, mec="white", label=f"label noise variance {c['noise']:g}")
+    threshold(axes[1], d["n"], "features = samples")
+    axes[1].set_yscale("log"); axes[1].set_ylim(0.3, 300)
+    axes[1].set_xlabel("features used by the model")
+    axes[1].set_title("More label noise, taller peak")
+    axes[1].legend(loc="upper right")
+    save(fig, "fig1_linear.png")
