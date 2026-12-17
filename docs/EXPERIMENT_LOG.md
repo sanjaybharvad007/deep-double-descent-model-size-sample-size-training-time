@@ -24,3 +24,13 @@ Linear and random-feature results as expected. Networks: no peak with width; ove
 - Second attempt: bias 6 × 10¹⁷ at 30 features. One near-zero singular value. Added a cut-off of 10⁻⁸ in the pseudo-inverse.
 
 Both changes touch every experiment, so everything was run again.
+
+## 6. Final run
+
+782 seconds (the test suite of another project was running beside it; alone it takes about 510). All numbers in the README are from this run.
+
+## Not done
+
+- Larger networks, convolutional models, more data.
+- Non-Gaussian features in the linear theory.
+- A penalty chosen without looking at test error.
