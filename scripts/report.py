@@ -116,3 +116,28 @@ def fig_decomposition():
     ax.set_title("The peak is all variance")
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.16), fontsize=8.5)
     save(fig, "fig5_bias_variance.png")
+
+
+def fig_networks():
+    d = R["networks"]
+    fig, axes = plt.subplots(1, 2, figsize=(13, 4.3))
+    for row, color in zip(d["by_noise"], (AQUA, ORANGE)):
+        label = f"{100 * row['noise']:.0f}% of labels wrong"
+        axes[0].plot(d["widths"], [100 * v for v in row["test_error"]], color=color, lw=2, marker="o", ms=4, mec="white", label=f"test, {label}")
+        axes[0].plot(d["widths"], [100 * v for v in row["train_error"]], color=color, lw=1.5, ls="--", label=f"training, {label}")
+    axes[0].plot(d["widths"], [100 * v for v in d["stopped_early"]], color=BLUE, lw=2, marker="o", ms=4, mec="white", label=f"test, 20% wrong, stopped at {d['steps'] // 20} steps")
+    axes[0].set_xscale("log")
+    axes[0].set_xlabel("hidden units")
+    axes[0].set_ylabel("error, percent")
+    axes[0].set_title(f"A neural network: error against width ({d['steps']:,} steps)")
+    axes[0].legend(loc="upper right", fontsize=8)
+    colors = {8: YELLOW, 32: AQUA, 128: BLUE, 512: INK}
+    for row in R["epochs"]:
+        if row["noise"] == 0.2:
+            axes[1].plot(row["step"], [100 * v for v in row["test_error"]], color=colors.get(row["width"], REF), lw=2, label=f"{row['width']} hidden units")
+    axes[1].set_xscale("log")
+    axes[1].set_xlabel("training steps")
+    axes[1].set_title("Error against training time (20% of labels wrong)")
+    axes[1].set_ylabel("test error, percent")
+    axes[1].legend(loc="upper right", fontsize=8.5)
+    save(fig, "fig4_networks.png")
