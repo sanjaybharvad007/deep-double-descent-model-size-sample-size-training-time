@@ -173,3 +173,32 @@ Twenty independent training sets and feature draws per size, same test images:
 
 - **Bias falls from left to right** (0.037 to 0.012) apart from a spike at the threshold: the average model keeps improving with size, as the classical picture says.
 - **Variance is the whole story of the peak**, and after it variance *falls* with size, which the classical picture does not say.
+
+### 4.6 Neural networks
+
+![Neural networks](results/figures/fig4_networks.png)
+
+Width, 4,000 steps (test error):
+
+| Hidden units | 1 | 3 | 5 | 6 | 8 | 16 | 64 | 256 | 1,024 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Clean labels | 76.1% | 48.7% | 11.1% | 14.6% | 8.9% | 6.2% | 5.7% | 5.9% | 4.8% |
+| 20% wrong | 77.9% | 59.5% | 48.4% | 48.0% | 43.3% | 32.1% | 27.4% | 22.6% | 19.7% |
+| 20% wrong, stopped at 200 steps | 78.7% | 51.4% | 32.1% | 31.0% | 30.7% | 30.2% | 26.1% | 21.7% | 19.3% |
+
+Training error reaches zero at 5 units in both cases. With clean labels there is a blip at 6 units (14.6% between 11.1% and 11.7%), which with three seeds I would not call a peak. With wrong labels there is none: error simply keeps falling.
+
+Training time, 20% wrong labels:
+
+| Hidden units | Best test error | Reached at step | At step 20,000 |
+|---:|---:|---:|---:|
+| 8 | 21.1% | 250 | 37.1% |
+| 32 | 11.7% | 50 | 29.9% |
+| 128 | 12.5% | 20 | 28.4% |
+| 512 | 11.9% | 10 | 24.1% |
+
+The networks learn the true pattern in the first tens of steps, then spend the remaining thousands memorising the wrong labels. Test error rises and levels off; it does not come back down.
+
+What the networks do share with the other two models: beyond the threshold, larger is better, and early stopping or regularisation beats fitting to the end.
+
+---
