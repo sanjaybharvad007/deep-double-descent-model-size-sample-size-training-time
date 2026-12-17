@@ -37,3 +37,15 @@ Together:
 | Unseen signal | `u`: shrinks as `p` grows | `u`: shrinks as `p` grows |
 
 The peak is the variance term on both sides. Past the threshold, adding features (i) spreads the fitted noise over more directions, shrinking the variance, and (ii) moves signal from "unseen" to "seen".
+
+## When does the second descent go lower than the first?
+
+With the signal spread evenly, `s = r² p / D` and `u = r² (1 − p/D)`. At `p = D` the risk is `r² (1 − n/D) + σ² (1 + n / (D − n − 1))`. For `D` much larger than `n` this approaches `r² + σ²` from below only slowly; for moderate `D/n` (here 5) and small noise it is clearly below the best small model. With strong noise the right-hand side loses: fitting noise exactly is never free.
+
+## Ridge
+
+A penalty `λ‖w‖²` replaces `(XᵀX)⁻¹` by `(XᵀX + λI)⁻¹`, whose largest eigenvalue is at most `1/λ`. Nothing diverges, so there is no pole. The minimum-norm interpolator is the limit `λ → 0`.
+
+## Why min-norm
+
+Gradient descent on squared error started at `w = 0` only ever moves `w` within the row space of `X` (every gradient is a combination of the rows). Among all interpolating solutions exactly one lies in the row space, and it is the one of minimum norm. So "train to zero loss from a zero start" and "pseudo-inverse" are the same model.
