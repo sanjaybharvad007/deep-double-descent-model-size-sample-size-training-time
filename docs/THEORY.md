@@ -16,3 +16,14 @@ Ordinary least squares is unbiased with covariance `(u + σ²)(XᵀX)⁻¹`. For
     risk = (u + σ²) · (1 + p / (n − p − 1))
 
 As `p → n` the denominator goes to zero: `XᵀX` is nearly singular with positive probability density, and the mean of its inverse diverges.
+
+## More features than samples
+
+The minimum-norm interpolator is `w = X⁺ y = Π β_T + X⁺ η`, where `Π = X⁺X` projects onto the row space of `X`, a uniformly random `n`-dimensional subspace of `R^p`.
+
+- **Bias.** `β_T − Π β_T` is the part of `β_T` outside that subspace. Its expected squared norm is `s (1 − n/p)`: the model can only learn the `n/p` share of the signal that lies along directions the data span.
+- **Variance.** `E‖X⁺η‖² = (u + σ²) · E tr((XXᵀ)⁻¹) = (u + σ²) · n / (p − n − 1)`, again an inverse Wishart mean, now for the `n × n` matrix `XXᵀ`, finite for `p ≥ n + 2`.
+
+Together:
+
+    risk = s (1 − n/p) + (u + σ²) (1 + n / (p − n − 1))
