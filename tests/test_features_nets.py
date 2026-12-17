@@ -54,3 +54,18 @@ def test_ridge_and_ensembling_both_lower_the_peak():
     ridge = np.mean([features.fit_classifier(XA, YA, XB, YB, 200, 10, s, lam=0.1)["test_error"] for s in range(4)])
     assert ridge < 0.7 * plain
     assert features.ensemble_error(XA, YA, XB, YB, 200, 10, members=8) < 0.9 * plain
+
+
+def test_a_wide_network_fits_the_noisy_labels_and_a_tiny_one_cannot():
+    wide = nets.train(XA, YA, XB, YB, 128, steps=800)
+    tiny = nets.train(XA, YA, XB, YB, 1, steps=800)
+    assert wide["train_error"] == 0.0 and tiny["train_error"] > 0.5
+    assert wide["parameters"] == 64 * 128 + 128 + 128 * 10 + 10 and wide["test_error"] < 0.5
+
+
+def test_training_curve_is_recorded_and_runs_are_reproducible():
+    a = nets.train(XA, YA, XB, YB, 16, steps=200, record_every=100)
+    b = nets.train(XA, YA, XB, YB, 16, steps=200, record_every=100)
+    assert [c["step"] for c in a["curve"]] == [1, 2, 5, 10, 20, 50, 100, 200]
+    assert a["test_error"] == b["test_error"] and a["curve"][-1]["train_error"] == a["train_error"]
+    assert nets.train(XA, YA, XB, YB, 16, steps=200, seed=1)["train_loss"] != a["train_loss"]
