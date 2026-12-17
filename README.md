@@ -25,3 +25,18 @@ NumPy for parts 1 and 2; PyTorch for part 3. About 700 lines including 32 tests.
 | Do small neural networks show it? | No. Test error falls steadily with width, and falls then rises with training time, with no second descent. |
 
 ---
+
+## Contents
+
+1. [Summary of findings](#1-summary-of-findings)
+2. [Why there is a peak](#2-why-there-is-a-peak)
+3. [Setup](#3-setup)
+4. [Results](#4-results)
+5. [What did not work](#5-what-did-not-work)
+6. [Limitations](#6-limitations)
+7. [Reproducing](#7-reproducing)
+8. [Repository layout](#8-repository-layout)
+9. [Testing](#9-testing)
+10. [References](#10-references)
+
+---
