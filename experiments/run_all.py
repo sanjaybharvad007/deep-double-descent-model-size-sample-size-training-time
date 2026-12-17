@@ -121,3 +121,31 @@ def epochs(pool, seeds, quick):
             out.append({"noise": noise, "width": w, "step": [c["step"] for c in group[0]["curve"]], "test_error": test.tolist(), "train_error": train.tolist(),
                         "best": float(test.min()), "best_step": int(group[0]["curve"][int(test.argmin())]["step"]), "final": float(test[-1])})
     return out
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--quick", action="store_true")
+    ap.add_argument("--out", default=str(ROOT / "results" / "results.json"))
+    args = ap.parse_args()
+    q = args.quick
+    rng = np.random.default_rng(0)
+    trials, seeds = (40, 1) if q else (2000, 5)
+    t0 = time.time()
+    res = {}
+    stamp = lambda label: print(f"{label}: {time.time() - t0:.0f} s", flush=True)
+    res["linear"] = linear_curves(trials, rng); stamp("linear")
+    res["ridge"] = ridge_curves(trials // 2, rng); stamp("ridge")
+    res["sample_wise"] = sample_wise(trials // 2, rng); stamp("sample-wise")
+    res["random_features"] = random_features(seeds, q); stamp("random features")
+    res["decomposition"] = decomposition(q); stamp("bias and variance")
+    with Pool(2, initializer=_init) as pool:
+        res["networks"] = networks(pool, 1 if q else 3, q); stamp("networks")
+        res["epochs"] = epochs(pool, 1 if q else 3, q); stamp("epochs")
+    res["seconds"] = time.time() - t0
+    pathlib.Path(args.out).write_text(json.dumps(res))
+    print(f"wrote {args.out}")
+
+
+if __name__ == "__main__":
+    main()
