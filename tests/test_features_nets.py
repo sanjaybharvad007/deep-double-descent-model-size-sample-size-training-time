@@ -21,3 +21,22 @@ def test_training_and_test_images_never_overlap():
     big = data.digits(1297, seed=3)
     rows = {r.tobytes() for r in big[0]}
     assert sum(r.tobytes() in rows for r in big[2]) <= 3              # the data contain a few duplicate images
+
+
+def test_random_features_are_fixed_non_negative_and_not_degenerate():
+    phi = features.RandomFeatures(64, 300, seed=1)
+    A = phi(XA)
+    assert A.shape == (200, 300) and A.min() >= 0
+    assert np.array_equal(A, features.RandomFeatures(64, 300, seed=1)(XA))
+    assert not np.array_equal(A, features.RandomFeatures(64, 300, seed=2)(XA))
+    assert np.linalg.matrix_rank(A) == 200                            # enough features: the training points are linearly independent
+    assert 0.2 < (A > 0).mean() < 0.8                                 # neither dead nor always on
+
+
+def test_one_hot():
+    assert features.one_hot(np.array([2, 0]), 3).tolist() == [[0, 0, 1], [1, 0, 0]]
+
+
+def test_enough_features_fit_even_the_wrong_labels():
+    assert features.fit_classifier(XA, YA, XB, YB, 400, 10)["train_error"] == 0.0
+    assert features.fit_classifier(XA, YA, XB, YB, 40, 10)["train_error"] > 0.05
