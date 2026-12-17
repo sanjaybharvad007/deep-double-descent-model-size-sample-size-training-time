@@ -15,3 +15,9 @@ def test_label_noise_corrupts_the_requested_share_of_training_labels_only():
     assert np.array_equal(other[2], XB) and np.array_equal(other[3], YB) and not np.array_equal(other[0], XA)      # same test set, different training set
     with pytest.raises(ValueError):
         data.digits(1500)
+
+
+def test_training_and_test_images_never_overlap():
+    big = data.digits(1297, seed=3)
+    rows = {r.tobytes() for r in big[0]}
+    assert sum(r.tobytes() in rows for r in big[2]) <= 3              # the data contain a few duplicate images
