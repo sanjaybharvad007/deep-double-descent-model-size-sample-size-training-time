@@ -40,3 +40,17 @@ def test_one_hot():
 def test_enough_features_fit_even_the_wrong_labels():
     assert features.fit_classifier(XA, YA, XB, YB, 400, 10)["train_error"] == 0.0
     assert features.fit_classifier(XA, YA, XB, YB, 40, 10)["train_error"] > 0.05
+
+
+def test_test_error_peaks_where_features_equal_training_points():
+    err = {p: np.mean([features.fit_classifier(XA, YA, XB, YB, p, 10, s)["test_error"] for s in range(4)]) for p in (60, 200, 2000)}
+    assert err[200] > 1.5 * err[60] and err[200] > 1.5 * err[2000]
+    norm = {p: features.fit_classifier(XA, YA, XB, YB, p, 10)["weight_norm"] for p in (60, 200, 2000)}
+    assert norm[200] > 3 * norm[60] and norm[200] > 3 * norm[2000]    # the peak is where the weights blow up
+
+
+def test_ridge_and_ensembling_both_lower_the_peak():
+    plain = np.mean([features.fit_classifier(XA, YA, XB, YB, 200, 10, s)["test_error"] for s in range(4)])
+    ridge = np.mean([features.fit_classifier(XA, YA, XB, YB, 200, 10, s, lam=0.1)["test_error"] for s in range(4)])
+    assert ridge < 0.7 * plain
+    assert features.ensemble_error(XA, YA, XB, YB, 200, 10, members=8) < 0.9 * plain
