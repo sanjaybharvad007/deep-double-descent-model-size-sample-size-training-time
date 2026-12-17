@@ -40,3 +40,22 @@ def ensemble_error(X_train, y_train, X_test, y_test, p: int, classes: int, membe
     """Average the outputs of several independent random-feature models of the same size."""
     total = sum(fit_classifier(X_train, y_train, X_test, y_test, p, classes, seed * 1000 + m)["outputs"] for m in range(members))
     return float(np.mean(total.argmax(1) != y_test))
+
+
+def bias_variance(make_data, p: int, classes: int, draws: int = 20) -> dict:
+    """Split the test squared error into bias and variance by refitting on
+    `draws` independent training sets (make_data(i) -> X_train, y_train, X_test,
+    y_test with the same test set every time) with fresh random features.
+
+    bias^2:   how far the average prediction is from the truth.
+    variance: how much one fit's prediction differs from that average.
+    Their sum is the expected squared error."""
+    outputs = []
+    for i in range(draws):
+        xa, ya, xb, yb = make_data(i)
+        outputs.append(fit_classifier(xa, ya, xb, yb, p, classes, seed=i)["outputs"])
+    outputs = np.stack(outputs)
+    target = one_hot(yb, classes)
+    mean = outputs.mean(axis=0)
+    return {"bias2": float(np.mean((mean - target) ** 2)), "variance": float(np.mean(outputs.var(axis=0))),
+            "mse": float(np.mean((outputs - target) ** 2))}
