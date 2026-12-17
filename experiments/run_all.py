@@ -87,3 +87,21 @@ def decomposition(quick):
     sizes = [20, 300, 1000] if quick else [10, 30, 100, 200, 270, 300, 330, 400, 600, 1000, 3000, 6000]
     make = lambda i: data.digits(N_TRAIN, 0.1, seed=1000 + i)[:4]
     return [dict(p=p, **features.bias_variance(make, p, 10, 5 if quick else 20)) for p in sizes]
+
+
+def networks(pool, seeds, quick):
+    widths = [2, 8, 64] if quick else [1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 16, 24, 32, 64, 128, 256, 512, 1024]
+    steps = 300 if quick else 4000
+    out = {"widths": widths, "steps": steps, "by_noise": []}
+    for noise in (0.0, 0.2):
+        jobs = [dict(noise=noise, width=w, steps=steps, seed=s) for w in widths for s in range(seeds)]
+        runs = pool.map(_mlp, jobs, chunksize=1)
+        row = {"noise": noise, "parameters": [runs[i * seeds]["parameters"] for i in range(len(widths))]}
+        for k in ("train_error", "test_error", "train_loss"):
+            row[k] = [float(np.mean([r[k] for r in runs[i * seeds:(i + 1) * seeds]])) for i in range(len(widths))]
+        out["by_noise"].append(row)
+    # the same sweep stopped early, and with weight decay
+    jobs = [dict(noise=0.2, width=w, steps=steps // 20, seed=s) for w in widths for s in range(seeds)]
+    runs = pool.map(_mlp, jobs, chunksize=1)
+    out["stopped_early"] = [float(np.mean([r["test_error"] for r in runs[i * seeds:(i + 1) * seeds]])) for i in range(len(widths))]
+    return out
